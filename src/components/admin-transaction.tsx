@@ -31,9 +31,9 @@ function CorrectForm({ t, onClose }: { t: Transaction; onClose: () => void }) {
         <input type="hidden" name="id" value={t.id} />
         <input type="hidden" name="type" value={t.transaction_type} />
         {t.transaction_type === "cash" ? (
-          <Field label="Amount (₦)">
-            {(id) => <input id={id} name="amount" inputMode="decimal" required value={v.amount}
-              onChange={(e) => set("amount")(formatAmountInput(e.target.value))} className="field num text-lg font-semibold" />}
+          <Field label="Amount (₦)" hint={t.payment_id ? "Already paid, so the amount cannot change." : undefined}>
+            {(id) => <input id={id} name="amount" inputMode="decimal" required readOnly={Boolean(t.payment_id)} value={v.amount}
+              onChange={(e) => set("amount")(formatAmountInput(e.target.value))} className="field num text-lg font-semibold read-only:bg-cream" />}
           </Field>
         ) : (
           <>

@@ -46,7 +46,7 @@ function Row({ t, name, spent }: { t: Transaction; name: string; spent?: number 
             <span className={`block truncate font-semibold ${voided ? "text-muted line-through" : ""}`}>{titleOf(t)}</span>
             <span className="block truncate text-sm text-muted lg:hidden">{name}, {formatTime(t.created_at)}</span>
             <span className="num hidden text-sm text-muted lg:block">{t.reference}</span>
-            {!cash && !voided && <span className={`num block truncate text-sm ${t.payment_id ? "text-forest" : "text-warm"}`}>{priceLine(t)}</span>}
+            {!voided && <span className={`num block truncate text-sm ${t.payment_id ? "text-forest" : "text-warm"}`}>{priceLine(t)}</span>}
             {spent !== undefined && !voided && <span className="num block truncate text-sm text-warm">{naira(spent)} in items listed</span>}
           </span>
         </span>

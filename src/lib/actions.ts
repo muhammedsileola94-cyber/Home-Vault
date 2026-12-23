@@ -260,7 +260,7 @@ export async function undoPayment(_: ActionResult | null, form: FormData): Promi
   const { error } = await supabase.rpc("undo_payment", { p_id: id, p_reason: reason.slice(0, 300) });
   if (error) return fail(dbMessage(error));
   revalidatePath("/", "layout");
-  return done("Payment undone. Its items are outstanding again.");
+  return done("Payment undone. Its records are outstanding again.");
 }
 
 const NO_KEY = "SUPABASE_SECRET_KEY is not set on the server, so logins cannot be managed. See the setup guide.";

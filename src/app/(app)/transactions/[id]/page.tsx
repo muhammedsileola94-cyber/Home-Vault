@@ -49,9 +49,9 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
     ["Collected by", names[t.user_id] ?? "Family member"],
     ["Date and time", formatDateTime(t.created_at)],
     ...(cash ? [] : [
-      ["Total price", t.price === null ? "Not entered" : naira(t.price)],
-      ["Payment", t.payment_id ? "Paid" : t.status === "voided" ? "Not needed" : "Not paid yet"],
+      ["Total price", t.price == null ? "Not entered" : naira(t.price)],
     ] satisfies [string, string][]),
+    ["Payment", t.payment_id ? "Paid" : t.status === "voided" ? "Not needed" : "Not paid yet"],
     [cash ? "Purpose" : "Description", t.description || "None given"],
     ["Transaction ID", t.reference],
   ];

@@ -28,7 +28,7 @@ export type Transaction = {
   payment_id: string | null;
 };
 
-export type Outstanding = { user_id: string; total: number; items: number; unpriced: number };
+export type Outstanding = { user_id: string; total: number; cash_total: number; food_total: number; items: number; unpriced: number };
 
 export type Payment = {
   id: string;

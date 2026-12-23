@@ -97,15 +97,16 @@ export async function getOutstanding() {
   const members = await rpc<Outstanding>("outstanding_by_member");
   const sum = (key: "items" | "unpriced") => members.reduce((n, m) => n + Number(m[key]), 0);
   // Work in kobo so decimals add up exactly.
-  const total = members.reduce((n, m) => n + Math.round(Number(m.total) * 100), 0) / 100;
-  return { members, total, items: sum("items"), unpriced: sum("unpriced") };
+  const money = (key: "total" | "cash_total" | "food_total") =>
+    members.reduce((n, m) => n + Math.round(Number(m[key]) * 100), 0) / 100;
+  return { members, total: money("total"), cash: money("cash_total"), food: money("food_total"), items: sum("items"), unpriced: sum("unpriced") };
 }
 
 export async function getUnpaid(limit = 200): Promise<Transaction[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("transactions").select("*")
-    .eq("transaction_type", "food").eq("status", "active").is("payment_id", null)
+    .eq("status", "active").is("payment_id", null)
     .order("created_at", { ascending: false }).limit(limit);
   if (error) throw new Error(error.message);
   return data as Transaction[];

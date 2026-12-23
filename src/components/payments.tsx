@@ -45,7 +45,7 @@ export function PayButton({ total, items }: { total: number; items: number }) {
           <p className="num text-4xl font-bold text-forest wrap-anywhere">{naira(total)}</p>
           <p className="mt-2 text-muted">
             Confirm only after the money has been paid to the shop, by cash or transfer.
-            {items === 1 ? " The item" : ` All ${items} items`} will be marked as paid and the balance will go to ₦0.
+            {items === 1 ? " The record" : ` All ${items} records`} will be marked as paid and the balance will go to ₦0.
           </p>
           <div className="mt-4">
             <Field label="Note" optional>
@@ -72,7 +72,7 @@ function UndoForm({ id, amount, onClose }: { id: string; amount: number; onClose
     <Modal title={`Undo this ${naira(amount)} payment?`} onClose={onClose} locked={pending}>
       <form action={action} className="space-y-4">
         <input type="hidden" name="id" value={id} />
-        <p className="text-muted">Its items go back to the outstanding balance. The payment stays in the history, marked as undone.</p>
+        <p className="text-muted">Its records go back to the outstanding balance. The payment stays in the history, marked as undone.</p>
         <Field label="Reason">
           {(f) => <input id={f} name="reason" required maxLength={300} autoComplete="off" placeholder="Pressed by mistake" className="field" />}
         </Field>
