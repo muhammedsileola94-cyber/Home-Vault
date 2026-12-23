@@ -174,7 +174,7 @@ export function UnitFields({ unit, otherUnit, onUnit, onOther }: {
   );
 }
 
-const EMPTY = { item: "", quantity: "", unit: "Pieces", otherUnit: "", description: "" };
+const EMPTY = { item: "", price: "", quantity: "", unit: "Pieces", otherUnit: "", description: "" };
 
 export function FoodForm({ name, suggestions }: { name: string; suggestions: string[] }) {
   const [form, setForm] = useState(EMPTY);
@@ -193,7 +193,9 @@ export function FoodForm({ name, suggestions }: { name: string; suggestions: str
       if (!food.value) return r.setError(food.error!);
       const qty = parseQuantity(form.quantity);
       if (qty.error !== undefined) return r.setError(qty.error);
-      r.submit((id) => recordFood({ id, ...form }), `${food.value.item}, ${quantity(qty.value, food.value.unit)}, collected by ${name}`);
+      const price = parseAmount(form.price);
+      if (price.error !== undefined) return r.setError(form.price ? "The price must be more than zero." : "Enter the price.");
+      r.submit((id) => recordFood({ id, ...form }), `${food.value.item}, ${quantity(qty.value, food.value.unit)}, ${naira(price.value)}, collected by ${name}`);
     }}>
       <div className="bg-warm px-5 pb-6 pt-5 text-white sm:px-6">
         <label htmlFor="item" className="font-semibold">Food item</label>
@@ -210,6 +212,10 @@ export function FoodForm({ name, suggestions }: { name: string; suggestions: str
           </Field>
           <UnitFields unit={form.unit} otherUnit={form.otherUnit} onUnit={set("unit")} onOther={set("otherUnit")} />
         </div>
+        <Field label="Total price (₦)" hint="For everything you took, not for just one.">
+          {(id) => <input id={id} inputMode="decimal" autoComplete="off" placeholder="0" value={form.price}
+            onChange={(e) => set("price")(formatAmountInput(e.target.value))} className="field num text-xl font-bold" />}
+        </Field>
         <Field label="Description" optional>
           {(id) => <input id={id} value={form.description} maxLength={300} autoComplete="off" onChange={(e) => set("description")(e.target.value)}
             placeholder="Brand, size or reason" className="field" />}

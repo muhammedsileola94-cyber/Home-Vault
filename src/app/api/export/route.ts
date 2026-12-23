@@ -27,12 +27,14 @@ export async function GET(request: NextRequest) {
   }
 
   const lines = [
-    ["Reference", "Date", "Time", "Family member", "Category", "Item", "Quantity", "Unit",
+    ["Reference", "Date", "Time", "Family member", "Category", "Item", "Quantity", "Unit", "Price (NGN)", "Payment",
       "Amount (NGN)", "Items bought total (NGN)", "Items bought", "Description", "Status", "Transaction ID"],
     ...rows.map((t) => [
       t.reference, dayOf(t.created_at), formatTime(t.created_at), names[t.user_id] ?? "",
       t.transaction_type === "cash" ? "Cash" : "Food item", t.item_name,
       t.quantity === null ? null : Number(t.quantity), t.unit,
+      t.price === null ? null : Number(t.price),
+      t.transaction_type === "cash" || t.status === "voided" ? null : t.payment_id ? "Paid" : "Not paid",
       t.amount === null ? null : Number(t.amount),
       items[t.id]?.total ?? null, items[t.id]?.items ?? null, t.description,
       t.status === "voided" ? "Voided" : "Active", t.id,

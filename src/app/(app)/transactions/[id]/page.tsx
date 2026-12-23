@@ -7,7 +7,7 @@ import { ItemsBought } from "@/components/items-bought";
 import { CategoryChip, IconBadge, VoidedChip } from "@/components/ui";
 import { requireProfile } from "@/lib/auth";
 import { formatDateTime } from "@/lib/dates";
-import { titleOf, valueOf } from "@/lib/format";
+import { naira, titleOf, valueOf } from "@/lib/format";
 import { getNames, isUuid } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import type { AuditLog, PurchaseItem, Transaction } from "@/lib/types";
@@ -21,6 +21,7 @@ function changes({ action, previous_data: a, new_data: b }: AuditLog) {
   add("Item", a.item_name ?? "", b.item_name ?? "");
   add(a.transaction_type === "cash" ? "Amount" : "Quantity", valueOf(a), valueOf(b));
   add(a.transaction_type === "cash" ? "Purpose" : "Description", a.description ?? "none", b.description ?? "none");
+  if (a.transaction_type === "food") add("Price", a.price ? naira(a.price) : "none", b.price ? naira(b.price) : "none");
   return list;
 }
 const ACTIONS = { corrected: "Corrected", voided: "Voided", restored: "Restored" };
@@ -47,6 +48,10 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
   const details: [string, string][] = [
     ["Collected by", names[t.user_id] ?? "Family member"],
     ["Date and time", formatDateTime(t.created_at)],
+    ...(cash ? [] : [
+      ["Total price", t.price === null ? "Not entered" : naira(t.price)],
+      ["Payment", t.payment_id ? "Paid" : t.status === "voided" ? "Not needed" : "Not paid yet"],
+    ] satisfies [string, string][]),
     [cash ? "Purpose" : "Description", t.description || "None given"],
     ["Transaction ID", t.reference],
   ];

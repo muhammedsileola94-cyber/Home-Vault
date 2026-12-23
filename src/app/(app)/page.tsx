@@ -1,13 +1,14 @@
-import { Banknote, NotebookPen, ShoppingBasket } from "lucide-react";
+import { Banknote, ChevronRight, HandCoins, NotebookPen, ShoppingBasket } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AutoRefresh } from "@/components/client-ui";
 import { FoodCollected, SummaryCards, WhoCollected } from "@/components/summary";
 import { TransactionList } from "@/components/transaction-list";
-import { Empty, PageHeader, Segments } from "@/components/ui";
+import { Empty, IconBadge, PageHeader, Segments } from "@/components/ui";
 import { requireProfile } from "@/lib/auth";
 import { dayRange, formatDay, formatMonth, monthRange, thisMonth, today } from "@/lib/dates";
-import { getItemTotals, getNames, getSummary, listTransactions } from "@/lib/queries";
+import { count, naira } from "@/lib/format";
+import { getItemTotals, getNames, getOutstanding, getSummary, listTransactions } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -19,7 +20,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     : { p_from: null, p_to: null };
   const label = period === "today" ? "Today" : period === "month" ? formatMonth(thisMonth()) : "Since the first record";
 
-  const [summary, names, { rows }] = await Promise.all([getSummary(range), getNames(), listTransactions({}, 0, 8)]);
+  const [summary, names, { rows }, owed] = await Promise.all([getSummary(range), getNames(), listTransactions({}, 0, 8), getOutstanding()]);
   const items = await getItemTotals(rows);
   const seesFamily = profile.role === "admin" || Object.keys(names).length > 1;
 
@@ -47,6 +48,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       <SummaryCards s={summary} period={label} />
+
+      <Link href="/payments" className="card mt-4 flex items-center gap-4 p-4 transition-colors hover:bg-cream sm:p-5">
+        <IconBadge icon={HandCoins} tone="brown" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium text-muted">Outstanding balance for food items</span>
+          <span className={`num block text-2xl font-bold ${owed.total > 0 ? "text-bark" : "text-forest"}`}>{owed.total > 0 ? naira(owed.total) : "All paid"}</span>
+          {owed.unpriced > 0 && <span className="block text-sm text-muted">{count(owed.unpriced)} without a price</span>}
+        </span>
+        {profile.role === "admin" && owed.total > 0 && <span className="hidden font-semibold text-forest sm:block">See and clear</span>}
+        <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+      </Link>
 
       {seesFamily && (
         <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">

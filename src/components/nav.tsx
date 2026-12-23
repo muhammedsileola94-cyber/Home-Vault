@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Banknote, ChartColumn, History, LayoutDashboard, LogOut, Menu, Settings, ShoppingBasket, Users, type LucideIcon,
+  Banknote, ChartColumn, HandCoins, History, LayoutDashboard, LogOut, Menu, Settings, ShoppingBasket, Users, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,6 +18,7 @@ const MAIN: Item[] = [
   { href: "/record/cash", label: "Record Cash", icon: Banknote },
   { href: "/record/food", label: "Record Food Item", icon: ShoppingBasket },
   { href: "/transactions", label: "Transaction History", icon: History },
+  { href: "/payments", label: "Payments", icon: HandCoins },
   { href: "/reports", label: "Reports", icon: ChartColumn },
 ];
 const FAMILY: Item = { href: "/family", label: "Family Members", icon: Users };
@@ -91,7 +92,7 @@ export function MobileNav({ name, role }: { name: string; role: Role }) {
           {tab("/transactions", "History", History)}
           <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog"
             className={`flex flex-col items-center justify-center gap-0.5 text-xs font-semibold ${
-              ["/reports", "/family", "/settings"].some((p) => path.startsWith(p)) ? "text-forest" : "text-muted"
+              ["/payments", "/reports", "/family", "/settings"].some((p) => path.startsWith(p)) ? "text-forest" : "text-muted"
             }`}>
             <Menu className="size-6" aria-hidden /> More
           </button>
@@ -100,7 +101,7 @@ export function MobileNav({ name, role }: { name: string; role: Role }) {
       {open && (
         <Modal title="More" onClose={() => setOpen(false)}>
           <div className="-mx-2 flex flex-col">
-            {[MAIN[4], ...(role === "admin" ? [FAMILY] : []), SETTINGS].map(({ href, label, icon: Icon }) => (
+            {[...MAIN.slice(4), ...(role === "admin" ? [FAMILY] : []), SETTINGS].map(({ href, label, icon: Icon }) => (
               <Link key={href} href={href} onClick={() => setOpen(false)}
                 className="flex min-h-14 items-center gap-3.5 rounded-xl px-3 text-lg font-medium hover:bg-cream">
                 <Icon className="size-5.5 text-forest" aria-hidden /> {label}

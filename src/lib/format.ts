@@ -23,5 +23,10 @@ export function quantity(value: number | string | null, unit: string | null) {
 
 export const titleOf = (t: Transaction) =>
   t.transaction_type === "food" ? (t.item_name ?? "Food item") : t.description || "Cash collected";
+/** "₦2,500, not paid" for a food record. */
+export function priceLine(t: Transaction) {
+  if (t.price === null) return "No price";
+  return `${naira(t.price)}, ${t.payment_id ? "paid" : "not paid"}`;
+}
 export const valueOf = (t: Transaction) =>
   t.transaction_type === "cash" ? naira(t.amount) : quantity(t.quantity, t.unit);

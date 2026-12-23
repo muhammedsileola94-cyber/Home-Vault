@@ -13,7 +13,7 @@ Do the steps in order.
 ### 1. Create the database
 
 1. In Supabase, create a **new project** just for HOMEVAULT. Do not reuse a project that has other data.
-2. Open **SQL Editor > New query**. Paste everything from `supabase/migrations/20261223000000_homevault.sql` and press **Run**. Then do the same with `supabase/migrations/20261223010000_items_bought.sql`. Run each file once, in that order.
+2. Open **SQL Editor > New query**. Paste everything from `supabase/migrations/20261223000000_homevault.sql` and press **Run**. Then do the same with `20261223010000_items_bought.sql` and then `20261223020000_prices_and_payments.sql` from the same folder. Run each file once, in that order.
 3. Open **Authentication > Sign In / Providers** and turn **off** "Allow new users to sign up". Only the administrator should create logins.
 
 ### 2. Create the administrator account
@@ -101,12 +101,22 @@ Whoever owns the Supabase project can still change the database itself, so keep 
 - `audit_logs.reason`: why a change was made.
 - `app_settings`: holds the shared-visibility switch.
 - `purchase_items`: what collected cash was spent on. A removed item stays on the list, crossed out.
+- `transactions.price` and `transactions.payment_id`: what a food record costs, and the payment that cleared it.
+- `payments`: each time an administrator confirmed that the outstanding balance was paid. No money moves through HOMEVAULT.
+
+## Updating a site that is already online
+
+1. In Supabase's SQL Editor, run only the migration files you have not run before, in order of their names.
+2. Replace the project files with the new ones and push to GitHub. Vercel deploys by itself.
+
+Always run the database file first. Existing records are kept.
 
 ## Completed features
 
 - [x] Separate logins, two access levels, administrator-managed accounts
 - [x] Record cash, with confirmation, and record food items, including custom units
 - [x] Items bought with collected cash, with prices, checked against the amount collected
+- [x] Food item prices, one outstanding balance, a "Mark as cleared" button for the administrator, payment history with undo
 - [x] Dashboard: four totals, quick actions, recent activity, who collected what. Refreshes itself.
 - [x] Transaction history with search, category, person and date filters
 - [x] Correct, void and restore, with change history

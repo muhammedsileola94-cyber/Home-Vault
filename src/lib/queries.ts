@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, isDay, startOfDay, type Range } from "@/lib/dates";
-import type { DayTotal, FoodTotal, ItemTotals, MemberTotal, Names, Transaction } from "@/lib/types";
+import type { DayTotal, FoodTotal, ItemTotals, MemberTotal, Names, Outstanding, Payment, Transaction } from "@/lib/types";
 
 export const PAGE_SIZE = 25;
 
@@ -69,7 +69,7 @@ export async function getItemTotals(rows: Transaction[]): Promise<ItemTotals> {
   );
 }
 
-async function rpc<T>(name: string, args: Range): Promise<T[]> {
+async function rpc<T>(name: string, args?: Range): Promise<T[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc(name, args);
   if (error) throw new Error(error.message);
@@ -92,5 +92,39 @@ export async function getSummary(range: Range) {
   };
 }
 export type Summary = Awaited<ReturnType<typeof getSummary>>;
+
+export async function getOutstanding() {
+  const members = await rpc<Outstanding>("outstanding_by_member");
+  const sum = (key: "items" | "unpriced") => members.reduce((n, m) => n + Number(m[key]), 0);
+  // Work in kobo so decimals add up exactly.
+  const total = members.reduce((n, m) => n + Math.round(Number(m.total) * 100), 0) / 100;
+  return { members, total, items: sum("items"), unpriced: sum("unpriced") };
+}
+
+export async function getUnpaid(limit = 200): Promise<Transaction[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions").select("*")
+    .eq("transaction_type", "food").eq("status", "active").is("payment_id", null)
+    .order("created_at", { ascending: false }).limit(limit);
+  if (error) throw new Error(error.message);
+  return data as Transaction[];
+}
+
+/** The latest payments with the records each one covered. */
+export async function getPayments(limit = 20): Promise<(Payment & { rows: Transaction[] })[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("payments")
+    .select("id, amount, item_count, note, paid_by, created_at, undone_at, undone_by, undone_reason")
+    .order("created_at", { ascending: false }).limit(limit).returns<Payment[]>();
+  if (error) throw new Error(error.message);
+  return Promise.all(data.map(async (p) => {
+    if (p.undone_at) return { ...p, rows: [] };
+    const covered = await supabase.from("transactions").select("*").eq("payment_id", p.id).order("created_at");
+    if (covered.error) throw new Error(covered.error.message);
+    return { ...p, rows: covered.data as Transaction[] };
+  }));
+}
 
 export const getDays = (range: Range) => rpc<DayTotal>("totals_by_day", range);

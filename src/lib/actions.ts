@@ -15,6 +15,7 @@ import { parseAmount, parseFood, parseQuantity } from "@/lib/validation";
 const fail = (message: string): ActionResult => ({ ok: false, message });
 const done = (message: string): ActionResult => ({ ok: true, message });
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+const PRICE_HELP = "Enter the price in numbers, like 500. It must be more than zero.";
 const TRY_AGAIN = "Something went wrong and nothing was changed. Please try again.";
 
 /** Messages raised by our own database functions are written for people. */
@@ -136,19 +137,21 @@ export async function recordCash(input: { id: string; amount: string; descriptio
 }
 
 export async function recordFood(input: {
-  id: string; item: string; quantity: string; unit: string; otherUnit: string; description: string;
+  id: string; item: string; quantity: string; unit: string; otherUnit: string; price: string; description: string;
 }) {
   const food = parseFood(input);
   if (!food.value) return fail(food.error);
   const qty = parseQuantity(input.quantity);
   if (qty.error !== undefined) return fail(qty.error);
+  const price = parseAmount(input.price);
+  if (price.error !== undefined) return fail(PRICE_HELP);
   const description = String(input.description ?? "").trim();
   if (description.length > 300) return fail("The description is too long (300 characters at most).");
   return insertOnce(
     input.id,
     {
       transaction_type: "food", item_name: food.value.item, quantity: qty.value,
-      unit: food.value.unit, description: description || null,
+      unit: food.value.unit, price: price.value, description: description || null,
     },
     "Food record saved.",
   );
@@ -206,6 +209,11 @@ export async function correctTransaction(_: ActionResult | null, form: FormData)
     if (!food.value) return fail(food.error);
     const qty = parseQuantity(form.get("quantity"));
     if (qty.error !== undefined) return fail(qty.error);
+    if (text(form, "price")) {
+      const price = parseAmount(form.get("price"));
+      if (price.error !== undefined) return fail(PRICE_HELP);
+      args.p_price = price.value;
+    }
     Object.assign(args, { p_item_name: food.value.item, p_quantity: qty.value, p_unit: food.value.unit });
   }
   const supabase = await createClient();
@@ -227,6 +235,32 @@ export async function setTransactionStatus(_: ActionResult | null, form: FormDat
   if (error) return fail(dbMessage(error));
   revalidatePath("/", "layout");
   return done(status === "voided" ? "Record voided. It no longer counts in the totals." : "Record restored.");
+}
+
+export async function payOutstanding(input: { id: string; expected: number; note: string }): Promise<ActionResult> {
+  await requireAdmin();
+  const note = String(input.note ?? "").trim();
+  if (!isUuid(input.id) || !Number.isFinite(input.expected)) return fail(TRY_AGAIN);
+  if (note.length > 200) return fail("The note is too long (200 characters at most).");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pay_outstanding", { p_id: input.id, p_expected: input.expected, p_note: note || null });
+  // Also after a refusal, so the page shows the balance as it is now.
+  revalidatePath("/", "layout");
+  if (error) return fail(dbMessage(error));
+  return done("Payment confirmed. The balance is cleared.");
+}
+
+export async function undoPayment(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const id = text(form, "id");
+  const reason = text(form, "reason");
+  if (!isUuid(id)) return fail(TRY_AGAIN);
+  if (!reason) return fail("Give a short reason for undoing the payment.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("undo_payment", { p_id: id, p_reason: reason.slice(0, 300) });
+  if (error) return fail(dbMessage(error));
+  revalidatePath("/", "layout");
+  return done("Payment undone. Its items are outstanding again.");
 }
 
 const NO_KEY = "SUPABASE_SECRET_KEY is not set on the server, so logins cannot be managed. See the setup guide.";

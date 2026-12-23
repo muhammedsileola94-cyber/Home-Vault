@@ -21,7 +21,7 @@ function CorrectForm({ t, onClose }: { t: Transaction; onClose: () => void }) {
   const known = UNITS.some((u) => u.value === t.unit);
   // Controlled, so a refused correction does not lose what was typed.
   const [v, setV] = useState({
-    amount: formatAmountInput(String(t.amount ?? "")), item: t.item_name ?? "", quantity: String(Number(t.quantity ?? 0)),
+    amount: formatAmountInput(String(t.amount ?? "")), price: formatAmountInput(String(t.price ?? "")), item: t.item_name ?? "", quantity: String(Number(t.quantity ?? 0)),
     unit: known ? t.unit! : "Other", otherUnit: known ? "" : (t.unit ?? ""), description: t.description ?? "",
   });
   const set = (key: keyof typeof v) => (value: string) => setV((old) => ({ ...old, [key]: value }));
@@ -46,6 +46,10 @@ function CorrectForm({ t, onClose }: { t: Transaction; onClose: () => void }) {
               </Field>
               <UnitFields unit={v.unit} otherUnit={v.otherUnit} onUnit={set("unit")} onOther={set("otherUnit")} />
             </div>
+            <Field label="Total price (₦)" hint={t.payment_id ? "Already paid, so the price cannot change." : undefined}>
+              {(id) => <input id={id} name="price" inputMode="decimal" readOnly={Boolean(t.payment_id)} value={v.price}
+                onChange={(e) => set("price")(formatAmountInput(e.target.value))} className="field num font-semibold read-only:bg-cream" />}
+            </Field>
           </>
         )}
         <Field label={t.transaction_type === "cash" ? "Purpose" : "Description"} optional>

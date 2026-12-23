@@ -22,6 +22,24 @@ export type Transaction = {
   created_at: string;
   updated_at: string;
   status: "active" | "voided";
+  /** What a food record costs in total. Records from before prices have none. */
+  price: number | null;
+  /** The payment that cleared it, or null while it is outstanding. */
+  payment_id: string | null;
+};
+
+export type Outstanding = { user_id: string; total: number; items: number; unpriced: number };
+
+export type Payment = {
+  id: string;
+  amount: number;
+  item_count: number;
+  note: string | null;
+  paid_by: string;
+  created_at: string;
+  undone_at: string | null;
+  undone_by: string | null;
+  undone_reason: string | null;
 };
 
 export type AuditLog = {
