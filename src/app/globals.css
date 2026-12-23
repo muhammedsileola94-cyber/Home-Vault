@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #245c40;
+  --color-deep: #173d2c;
+  --color-sage: #a7b99a;
+  --color-warm: #8b5e3c;
+  --color-bark: #533a2a;
+  --color-cream: #f7f4ea;
+  --color-beige: #eae4d7;
+  --color-ink: #2b211a;
+  --color-muted: #6b5848;
+  --color-danger: #a13a26;
+  --color-mist: #e8eee3;
+  --color-sand: #f3e9df;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(83 58 42 / 0.05), 0 6px 20px -8px rgb(83 58 42 / 0.12);
+}
+
+@layer base {
+  html { background: var(--color-cream); -webkit-text-size-adjust: 100%; }
+  body { color: var(--color-ink); font-family: var(--font-sans); }
+  button, a, select, summary { touch-action: manipulation; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-warm); outline-offset: 2px; }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(23 61 44 / 0.45); }
+}
+
+select.field { padding-inline: 0.75rem 0.4rem; }
+
+@utility num { font-variant-numeric: tabular-nums; }
+
+/* The bookkeeper's double rule, drawn under a final total. */
+@utility double-rule {
+  border-bottom: 4px double currentColor;
+  padding-bottom: 0.15em;
+}
+
+@utility card {
+  background: #fff;
+  border: 1px solid var(--color-beige);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-card);
+}
+
+@utility field {
+  width: 100%;
+  min-height: 3.25rem;
+  border-radius: 0.875rem;
+  border: 1.5px solid #d9cfbd;
+  background: #fff;
+  padding: 0.7rem 0.95rem;
+  /* 16px stops iPhones zooming in when a field is tapped */
+  font-size: 1rem;
+  transition: border-color 150ms;
+  &:focus { outline: none; border-color: var(--color-forest); box-shadow: 0 0 0 3px rgb(36 92 64 / 0.15); }
+  &::placeholder { color: #9b8b7b; }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.875rem;
+  border-radius: 0.875rem;
+  padding: 0.6rem 1.15rem;
+  font-weight: 600;
+  transition: background-color 150ms, border-color 150ms;
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+@utility btn-primary { background: var(--color-forest); color: #fff; &:hover:not(:disabled) { background: var(--color-deep); } }
+@utility btn-brown { background: var(--color-warm); color: #fff; &:hover:not(:disabled) { background: var(--color-bark); } }
+@utility btn-quiet { background: #fff; border: 1.5px solid #d9cfbd; color: var(--color-bark); &:hover:not(:disabled) { background: var(--color-cream); } }
+@utility btn-danger { background: var(--color-danger); color: #fff; &:hover:not(:disabled) { background: #842d1c; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
